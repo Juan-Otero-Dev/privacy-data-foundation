@@ -1,0 +1,14 @@
+{
+  "name": "fan_events",
+  "version": 1,
+  "fields": {
+    "event_id":     {"type": "str", "personal": false, "rule": "keep"},
+    "event_time":   {"type": "str", "personal": false, "rule": "keep"},
+    "event_type":   {"type": "str", "personal": false, "rule": "keep", "allowed": ["view", "signup", "purchase"]},
+    "fan_email":    {"type": "str", "personal": true,  "rule": "hash"},
+    "fan_name":     {"type": "str", "personal": true,  "rule": "drop"},
+    "ip_address":   {"type": "str", "personal": true,  "rule": "mask"},
+    "country":      {"type": "str", "personal": false, "rule": "keep"},
+    "amount_cents": {"type": "int", "personal": false, "rule": "keep", "nullable": true}
+  }
+}
