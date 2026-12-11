@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Privacy data foundation"
+abstract: "A small fan-events pipeline where a data contract decides what may be stored, so raw personal data never reaches storage."
+authors:
+  - family-names: Otero
+    given-names: Juan
+    orcid: "https://orcid.org/0009-0006-9361-2496"
+license: MIT
+repository-code: "https://github.com/Juan-Otero-Dev/privacy-data-foundation"
