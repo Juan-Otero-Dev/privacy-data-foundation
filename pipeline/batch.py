@@ -3,21 +3,20 @@
     python3 -m pipeline.batch data/raw/events-2026-12-01.jsonl --db data/fans.db
 """
 import argparse
-import json
 from pathlib import Path
 
 from .checks import run_all
-from .contract import ContractError, load, protect, salt
+from .contract import ContractError, load, protect, read, salt
 from .store import connect, create, insert
 
 
 def load_file(source, db, contract, key):
     """Protect and store every line. Returns how many were stored and how many were refused."""
     stored = refused = 0
-    for number, line in enumerate(Path(source).read_text().splitlines(), start=1):
+    for number, line in enumerate(Path(source).read_bytes().splitlines(), start=1):
         try:
-            record = protect(json.loads(line), contract, key)
-        except (ContractError, json.JSONDecodeError) as error:
+            record = protect(read(line), contract, key)
+        except ContractError as error:
             db.execute("INSERT INTO refused VALUES (?, ?, ?)", (Path(source).name, number, str(error)))
             refused += 1
             continue

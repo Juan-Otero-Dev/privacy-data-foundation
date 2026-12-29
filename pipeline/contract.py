@@ -39,6 +39,24 @@ def masked(ip):
     return str(ipaddress.IPv4Network(f"{ip}/24", strict=False).network_address)
 
 
+def read(line):
+    """Turn one line of bytes into a record, or refuse it, so a bad line does not stop the lines after it."""
+    try:
+        record = json.loads(line.decode())
+    except (ValueError, RecursionError) as error:
+        raise ContractError("the line is not readable JSON") from error
+    if type(record) is not dict:
+        raise ContractError("the line is not a record")
+    return record
+
+
+def storable(value):
+    """SQLite holds 64-bit whole numbers and valid text. JSON allows more than that."""
+    if type(value) is int:
+        return -2**63 <= value < 2**63
+    return not any("\ud800" <= c <= "\udfff" for c in value)
+
+
 def protect(record, contract, key):
     """Return the record as it may be stored, or refuse it. A field the contract does not name is refused too,
     because a new column nobody classified is exactly how personal data slips into a warehouse."""
@@ -54,6 +72,8 @@ def protect(record, contract, key):
                 raise ContractError(f"{name} is required")
         elif type(value) is not TYPES[spec["type"]]:
             raise ContractError(f"{name} should be {spec['type']}, got {type(value).__name__}")
+        elif not storable(value):
+            raise ContractError(f"{name} cannot be stored")
         elif value not in spec.get("allowed", [value]):
             raise ContractError(f"{name} is not an allowed value")
         rule = spec["rule"]

@@ -31,6 +31,9 @@ places, runs both loads, and searches the whole database file for it.
 
 The rows and the new file position are committed together, so a crash can neither skip a line nor load one twice.
 
+That has a price: a line that crashed the load would crash it again at every restart. So a line the program cannot read
+is refused like any other bad line, and tests feed it nine kinds of unreadable line to check that the next one loads.
+
 ## Why the lineage page is generated
 
 A hand-written data map is wrong the week after someone changes the pipeline. Building it from the contract and the

@@ -35,7 +35,7 @@ lineage page lists every field, what the contract did to it, and which report re
 | `contracts/events.json` | Names every field, says whether it is personal, and picks its rule: keep, drop, mask, or keyed hash |
 | `pipeline/contract.py` | Applies the contract to a record and refuses any record that breaks it, including a field nobody classified |
 | `pipeline/batch.py` | Loads a day's file; refused lines are logged by position and which rule broke, never by content |
-| `pipeline/stream.py` | Follows a growing file, saves its place with each pass, and never loads a line twice |
+| `pipeline/stream.py` | Follows a growing file, saves its place with each pass, refuses a bad line and moves on, and never loads a line twice |
 | `pipeline/checks.py` | Row count, required fields, columns that match the contract, and no plain email among the stored events |
 | `models/*.sql` | Two reporting views built only on protected columns |
 | `report.py` | Writes the lineage page from the contract and the SQL, so it changes when they change |

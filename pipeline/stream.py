@@ -6,11 +6,10 @@ It remembers how far it read, in the database itself, so a restart picks up wher
 twice. A line still being written (no newline yet) waits for the next pass.
 """
 import argparse
-import json
 import time
 from pathlib import Path
 
-from .contract import ContractError, load, protect, salt
+from .contract import ContractError, load, protect, read, salt
 from .store import connect, create, insert
 
 
@@ -29,11 +28,11 @@ def read_new(source, db, contract, key):
         chunk = f.read()
     complete = chunk[: chunk.rfind(b"\n") + 1]
     stored = refused = 0
-    for line in complete.decode().splitlines():
+    for line in complete.splitlines():
         try:
-            insert(db, protect(json.loads(line), contract, key))
+            insert(db, protect(read(line), contract, key))
             stored += 1
-        except (ContractError, json.JSONDecodeError) as error:
+        except ContractError as error:
             # like the batch load: where and why, never what the line said
             db.execute("INSERT INTO refused VALUES (?, ?, ?)", (Path(source).name, None, str(error)))
             refused += 1

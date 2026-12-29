@@ -25,8 +25,33 @@ MISPLACED = {
     "as the whole line": json.dumps(EMAIL),
 }
 
+UNREADABLE = {
+    "only a number": b"5",
+    "an empty list": b"[]",
+    "a list of records": b"[{}]",
+    "nothing at all": b"null",
+    "bytes that are not text": b'{"event_id": "\xff"}',
+    "half of a character": json.dumps(GOOD | {"country": "\ud800"}).encode(),
+    "a number too big to store": json.dumps(GOOD | {"amount_cents": 2 ** 63}).encode(),
+    "a number with 5,000 digits": b'{"amount_cents": ' + b"9" * 5000 + b"}",
+    "lists nested 100,000 deep": b"[" * 100_000,
+}
+
 
 class Refused(unittest.TestCase):
+    def test_a_line_nobody_can_read_is_refused_and_the_next_one_loads(self):
+        for loader in (load_file, read_new):
+            for what, line in UNREADABLE.items():
+                with self.subTest(load=loader.__name__, line=what), tempfile.TemporaryDirectory() as folder:
+                    source = Path(folder, "events.jsonl")
+                    after = json.dumps(GOOD | {"event_id": "after"}).encode()
+                    source.write_bytes(line + b"\n" + after + b"\n")
+                    db = sqlite3.connect(":memory:")
+                    self.addCleanup(db.close)
+                    create(db, CONTRACT)
+                    self.assertEqual(loader(source, db, CONTRACT, "k"), (1, 1))
+                    self.assertEqual(db.execute("SELECT event_id FROM events").fetchall(), [("after",)])
+
     def test_a_misplaced_email_is_nowhere_in_the_database_file(self):
         for loader in (load_file, read_new):
             for place, line in MISPLACED.items():
