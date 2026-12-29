@@ -2,7 +2,7 @@
 
     python3 report.py
 
-It is built from the contract and the SQL files only, so it can never drift from what the pipeline really does.
+It is built from the contract and the SQL files only, so it changes when they change.
 """
 import re
 from html import escape

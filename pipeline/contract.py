@@ -1,5 +1,6 @@
 """The data contract: one file says what every field is, whether it is personal and how it is protected.
-Every load calls protect() on every record before the first write, so a leaked database leaks no emails."""
+Every load calls protect() on every record before the first write, so no plain email from the email
+field is stored. That protects people only while the key is kept somewhere else and stays secret."""
 import hashlib
 import hmac
 import ipaddress
@@ -26,7 +27,8 @@ def salt():
 
 
 def hashed(value, key):
-    """A keyed hash, so the same fan matches across tables without anyone being able to read the email back.
+    """A keyed hash, so the same fan matches across tables and the email itself is not stored. Whoever holds the key
+    can still test a guess, so the key has to stay secret and away from the database.
     Case and spaces are ignored, because Jo@Example.com and jo@example.com are the same person."""
     return hmac.new(key.encode(), value.strip().lower().encode(), hashlib.sha256).hexdigest()
 

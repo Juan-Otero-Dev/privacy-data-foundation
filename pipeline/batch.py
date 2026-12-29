@@ -1,4 +1,4 @@
-"""Load one day's file into SQLite, through the contract, before anything touches the disk.
+"""Load one day's file into SQLite, through the contract, before a record reaches the database.
 
     python3 -m pipeline.batch data/raw/events-2026-12-01.jsonl --db data/fans.db
 """

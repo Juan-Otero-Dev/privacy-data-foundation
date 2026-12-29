@@ -23,9 +23,9 @@ python3 -m pipeline.models
 python3 report.py && open lineage.html
 ```
 
-The batch load stores 500 invented fan events and runs four checks, and the last one is the promise this whole
-project makes: no raw email in storage. The reports show daily active fans and sign-up conversion, and the lineage page
-lists every field, what the contract did to it, and which report reads it.
+The batch load stores 500 invented fan events and runs four checks, and the last one is the promise this whole project
+makes: no plain email among the stored events. The reports show daily active fans and sign-up conversion, and the
+lineage page lists every field, what the contract did to it, and which report reads it.
 
 ## How it works
 
@@ -33,13 +33,13 @@ lists every field, what the contract did to it, and which report reads it.
 |---|---|
 | `contracts/events.json` | Names every field, says whether it is personal, and picks its rule: keep, drop, mask, or keyed hash |
 | `pipeline/contract.py` | Applies the contract to a record and refuses any record that breaks it, including a field nobody classified |
-| `pipeline/batch.py` | Loads a day's file; refused lines are logged by position and reason, never by content |
+| `pipeline/batch.py` | Loads a day's file; refused lines are logged by position and reason, and the reason can quote the value or field name that broke the rule |
 | `pipeline/stream.py` | Follows a growing file, saves its place with each pass, and never loads a line twice |
-| `pipeline/checks.py` | Row count, required fields, columns that match the contract, and no raw email |
+| `pipeline/checks.py` | Row count, required fields, columns that match the contract, and no plain email among the stored events |
 | `models/*.sql` | Two reporting views built only on protected columns |
-| `report.py` | Writes the lineage page from the contract and the SQL, so it cannot drift from the truth |
+| `report.py` | Writes the lineage page from the contract and the SQL, so it changes when they change |
 
-Both loads call the same `protect()` function, so batch and streaming can never disagree about what is private.
+Both loads call the same `protect()` function, so batch and streaming follow the same rules about what is private.
 
 ## Tests
 

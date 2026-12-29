@@ -1,4 +1,4 @@
-"""The batch load: everything stored went through the contract, and the checks prove no email got in."""
+"""The batch load: everything stored went through the contract, and the checks look for a plain email in it."""
 import json
 import sqlite3
 import tempfile
