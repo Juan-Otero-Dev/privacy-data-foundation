@@ -1,11 +1,14 @@
 # Privacy data foundation
 
-A data pipeline that still counts fans, sign-ups and sales, while the database never learns who anyone is.
+A data pipeline that still counts fans, sign-ups, and buyers, while the database stores no names and no readable emails.
 
 Every company that counts its customers keeps a database full of their emails, and every one of those databases is a
 leak waiting for a bad day. This project shows a different way to build it. Personal data is decided at the door, by
-one contract file, before a single byte is written, so the reports still count fans, sign-ups, and sales while the
-database never learns who anyone is.
+one contract file, before a record reaches the database. The name is dropped, the IP address is masked, and the email
+is stored as a keyed hash, so the reports still count fans, sign-ups, and buyers.
+
+A keyed hash is not anonymous. Whoever holds the key can hash a guessed email and see if it matches, so the stored
+value is still personal data and the key needs guarding.
 
 ![The lineage page: 8 fields arrive, and the 3 personal ones are dropped, hashed or masked before storage](docs/lineage.png)
 
@@ -48,8 +51,9 @@ python3 -m unittest discover tests
 
 The streaming load polls a file. A production system would read from a queue such as Kafka, and the contract step
 would carry over unchanged. The demo salt for the keyed hash is public on purpose so anyone can run this; a real
-deployment sets `PRIVACY_SALT` and keeps it out of the code. Every fan here is invented, with example.com emails and
-addresses from the blocks reserved for documentation.
+deployment sets `PRIVACY_SALT` and keeps it out of the code. The rules protect the database, not the files that feed
+it: the demo's raw day files in `data/raw` hold the invented names and emails in plain text on your disk. Every fan
+here is invented, with example.com emails and addresses from the blocks reserved for documentation.
 
 ## What I would add next
 
