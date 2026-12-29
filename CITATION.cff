@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "Privacy data foundation"
-abstract: "A small fan-events pipeline where a data contract decides what may be stored, so names are dropped, IP addresses are masked, and emails reach the database only as keyed hashes."
+abstract: "A small fan-events pipeline where a data contract decides what may be stored, so names are dropped, IP addresses are masked, and the email field reaches the database only as a keyed hash."
 authors:
   - family-names: Otero
     given-names: Juan

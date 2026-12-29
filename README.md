@@ -1,6 +1,7 @@
 # Privacy data foundation
 
-A data pipeline that still counts fans, sign-ups, and buyers, while the database stores no names and no readable emails.
+A data pipeline that still counts fans, sign-ups, and buyers, while the name field is dropped
+and the email field is stored only as a keyed hash.
 
 Every company that counts its customers keeps a database full of their emails, and every one of those databases is a
 leak waiting for a bad day. This project shows a different way to build it. Personal data is decided at the door, by
@@ -33,7 +34,7 @@ lineage page lists every field, what the contract did to it, and which report re
 |---|---|
 | `contracts/events.json` | Names every field, says whether it is personal, and picks its rule: keep, drop, mask, or keyed hash |
 | `pipeline/contract.py` | Applies the contract to a record and refuses any record that breaks it, including a field nobody classified |
-| `pipeline/batch.py` | Loads a day's file; refused lines are logged by position and reason, and the reason can quote the value or field name that broke the rule |
+| `pipeline/batch.py` | Loads a day's file; refused lines are logged by position and which rule broke, never by content |
 | `pipeline/stream.py` | Follows a growing file, saves its place with each pass, and never loads a line twice |
 | `pipeline/checks.py` | Row count, required fields, columns that match the contract, and no plain email among the stored events |
 | `models/*.sql` | Two reporting views built only on protected columns |
@@ -52,8 +53,11 @@ python3 -m unittest discover tests
 The streaming load polls a file. A production system would read from a queue such as Kafka, and the contract step
 would carry over unchanged. The demo salt for the keyed hash is public on purpose so anyone can run this; a real
 deployment sets `PRIVACY_SALT` and keeps it out of the code. The rules protect the database, not the files that feed
-it: the demo's raw day files in `data/raw` hold the invented names and emails in plain text on your disk. Every fan
-here is invented, with example.com emails and addresses from the blocks reserved for documentation.
+it: the demo's raw day files in `data/raw` hold the invented names and emails in plain text on your disk. Three
+fields, `event_id`, `event_time`, and `country`, take any text, so an email typed into one of them is stored. The
+daily load's last check looks for that and fails when it finds one. The streaming load runs no checks. The database
+also keeps the source file's name, and the streaming load keeps its full path, so keep personal data out of file
+names. Every fan here is invented, with example.com emails and addresses from the blocks reserved for documentation.
 
 ## What I would add next
 

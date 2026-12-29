@@ -14,8 +14,7 @@ def create(db, contract):
                for name, spec in contract["fields"].items() if spec["rule"] != "drop"]
     columns[0] += " PRIMARY KEY"  # event_id comes first in the contract
     db.execute(f"CREATE TABLE IF NOT EXISTS events ({', '.join(columns)})")
-    # a refused line is recorded by where it was and why; the reason can quote the value or
-    # field name that broke the rule
+    # a refused line is recorded by where it was and which rule broke, never by what it said
     db.execute("CREATE TABLE IF NOT EXISTS refused (source TEXT, line INTEGER, reason TEXT)")
 
 

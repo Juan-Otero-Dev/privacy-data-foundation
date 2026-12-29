@@ -21,11 +21,11 @@ before hashing means Jo@Example.com and jo@example.com still count as one fan.
 New columns are how personal data sneaks into a warehouse: someone adds a phone number upstream and it flows straight
 through. Refusing any unknown field forces a decision in the contract first.
 
-## What a refused line leaves behind
+## Why refused lines keep no content
 
 A line that breaks the contract may be broken precisely because it carries personal data. The log keeps where it was
-and why it failed, not the whole line. The reason can still quote the value or the field name that broke the rule, so
-the refused table needs the same care as the source files.
+and which rule broke, never the value and never an unknown field's name. A test puts a made-up email in seven wrong
+places, runs both loads, and searches the whole database file for it.
 
 ## Why the stream saves its place with the rows
 
@@ -40,4 +40,6 @@ SQL files means it changes when they change.
 
 - File polling stands in for a real queue.
 - SQLite stands in for a warehouse; the contract and checks would carry over to DuckDB or BigQuery.
+- `event_id`, `event_time`, and `country` take any text, so an email typed there is stored. The daily load's last
+  check catches it after the load, not before, and the streaming load runs no checks.
 - Masking an IP to its network still leaves a rough location, which is a trade-off a real team would review.

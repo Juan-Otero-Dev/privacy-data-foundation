@@ -15,7 +15,8 @@ DEMO_SALT = "demo-salt-not-a-secret"
 
 
 class ContractError(ValueError):
-    """A record that breaks the contract. It is refused whole, never stored in part."""
+    """A record that breaks the contract. It is refused whole, never stored in part. The message is stored, so it names
+    the rule that broke and never the value or an unknown field's name."""
 
 
 def load(path=CONTRACT):
@@ -44,7 +45,7 @@ def protect(record, contract, key):
     fields = contract["fields"]
     unknown = set(record) - set(fields)
     if unknown:
-        raise ContractError(f"fields not in the contract: {sorted(unknown)}")
+        raise ContractError(f"fields not in the contract: {len(unknown)}")
     stored = {}
     for name, spec in fields.items():
         value = record.get(name)
@@ -54,7 +55,7 @@ def protect(record, contract, key):
         elif type(value) is not TYPES[spec["type"]]:
             raise ContractError(f"{name} should be {spec['type']}, got {type(value).__name__}")
         elif value not in spec.get("allowed", [value]):
-            raise ContractError(f"{name} {value!r} is not one of {spec['allowed']}")
+            raise ContractError(f"{name} is not an allowed value")
         rule = spec["rule"]
         if rule == "drop":
             continue

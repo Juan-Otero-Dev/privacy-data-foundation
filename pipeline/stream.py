@@ -34,7 +34,7 @@ def read_new(source, db, contract, key):
             insert(db, protect(json.loads(line), contract, key))
             stored += 1
         except (ContractError, json.JSONDecodeError) as error:
-            # like the batch load: where and why, not the whole line
+            # like the batch load: where and why, never what the line said
             db.execute("INSERT INTO refused VALUES (?, ?, ?)", (Path(source).name, None, str(error)))
             refused += 1
     db.execute("INSERT OR REPLACE INTO stream_state VALUES (?, ?)", (name, start + len(complete)))
